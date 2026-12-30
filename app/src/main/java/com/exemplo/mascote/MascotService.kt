@@ -81,28 +81,20 @@ class MascotService : Service() {
     }
 }
 
-// Aventureiro original, desenhado numa grade de 100 x 100
 class MascotView(context: Context) : View(context) {
     var step = 0
     var facingLeft = false
-    private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-
-    private fun box(c: Canvas, color: Long, l: Float, t: Float, r: Float, b: Float, round: Float = 6f) {
-        paint.color = color.toInt()
-        c.drawRoundRect(l, t, r, b, round, round, paint)
-    }
+    private val paint = Paint().apply { isFilterBitmap = false }
+    private val sheet = context.assets.open("sprite.png").use { BitmapFactory.decodeStream(it) }
+    private val frames = 17
 
     override fun onDraw(c: Canvas) {
-        c.scale(width / 100f, height / 100f)
-        if (facingLeft) c.scale(-1f, 1f, 50f, 50f)
-        val swing = if ((step / 6) % 2 == 0) 6f else -6f
-        box(c, 0xFF5D4037, 38f + swing, 75f, 50f + swing, 96f)   // perna
-        box(c, 0xFF3E2723, 50f - swing, 75f, 62f - swing, 96f)   // perna
-        box(c, 0xFF1565C0, 20f, 46f, 40f, 72f)                   // mochila
-        box(c, 0xFF2E9E8F, 34f, 46f, 66f, 80f, 12f)              // casaco
-        box(c, 0xFFFFCC99, 33f, 18f, 69f, 50f, 16f)              // cabeça
-        box(c, 0xFF212121, 57f, 30f, 62f, 37f, 3f)               // olho
-        box(c, 0xFFFBC02D, 22f, 18f, 80f, 25f)                   // aba do chapéu
-        box(c, 0xFFFBC02D, 34f, 4f, 68f, 22f, 12f)               // copa
+        if (facingLeft) c.scale(-1f, 1f, width / 2f, height / 2f)
+        val w = sheet.width / frames
+        val i = (step / 2) % frames
+        val drawW = height * w / sheet.height.toFloat()
+        val left = (width - drawW) / 2
+        c.drawBitmap(sheet, Rect(i * w, 0, (i + 1) * w, sheet.height),
+            RectF(left, 0f, left + drawW, height.toFloat()), paint)
     }
 }
